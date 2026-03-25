@@ -1,0 +1,1912 @@
+  ASSIGNMENT 1 (12/03/2026)
+     ASSIGNMENT NAME: DECISION TREE ON PAPER
+
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier, plot_tree, export_text
+import matplotlib.pyplot as plt
+
+data = {
+    "Weather": ["Sunny", "Sunny", "Cloudy", "Rainy", "Rainy", "Rainy", "Cloudy", "Sunny", "Sunny", "Rainy"],
+    "Temperature": ["Hot", "Hot", "Hot", "Mild", "Cool", "Cool", "Cool", "Mild", "Cool", "Mild"],
+    "Windy": ["No", "Yes", "No", "No", "No", "Yes", "Yes", "No", "No", "Yes"],
+    "PlayOutside": ["No", "No", "Yes", "Yes", "Yes", "No", "Yes", "No", "Yes", "No"]
+}
+
+df = pd.DataFrame(data)
+
+print("Dataset:\n")
+print(df)
+
+le_weather = LabelEncoder()
+le_temp = LabelEncoder()
+le_windy = LabelEncoder()
+le_play = LabelEncoder()
+
+df["Weather"] = le_weather.fit_transform(df["Weather"])
+df["Temperature"] = le_temp.fit_transform(df["Temperature"])
+df["Windy"] = le_windy.fit_transform(df["Windy"])
+df["PlayOutside"] = le_play.fit_transform(df["PlayOutside"])
+
+X = df[["Weather", "Temperature", "Windy"]]
+y = df["PlayOutside"]
+
+model = DecisionTreeClassifier(criterion="entropy", random_state=42)
+model.fit(X, y)
+
+print("\n\nDecision Tree Rules:\n")
+tree_rules = export_text(
+    model,
+    feature_names=["Weather", "Temperature", "Windy"]
+)
+print(tree_rules)
+
+new_data = pd.DataFrame({
+    "Weather": [le_weather.transform(["Sunny"])[0]],
+    "Temperature": [le_temp.transform(["Cool"])[0]],
+    "Windy": [le_windy.transform(["No"])[0]]
+})
+
+prediction = model.predict(new_data)
+predicted_label = le_play.inverse_transform(prediction)
+
+print("\nPrediction for (Sunny, Cool, No):", predicted_label[0])
+
+plt.figure(figsize=(14, 8))
+plot_tree(
+    model,
+    feature_names=["Weather", "Temperature", "Windy"],
+    class_names=le_play.classes_,
+    filled=True,
+    rounded=True
+)
+plt.title("Decision Tree: Should You Play Outside?")
+plt.show()
+
+
+
+OUTPUT :  Dataset:
+
+  Weather Temperature Windy PlayOutside
+0   Sunny         Hot    No          No
+1   Sunny         Hot   Yes          No
+2  Cloudy         Hot    No         Yes
+3   Rainy        Mild    No         Yes
+4   Rainy        Cool    No         Yes
+5   Rainy        Cool   Yes          No
+6  Cloudy        Cool   Yes         Yes
+7   Sunny        Mild    No          No
+8   Sunny        Cool    No         Yes
+9   Rainy        Mild   Yes          No
+
+
+Decision Tree Rules:
+
+|--- Weather <= 0.50
+|   |--- class: 1
+|--- Weather >  0.50
+|   |--- Windy <= 0.50
+|   |   |--- Temperature <= 0.50
+|   |   |   |--- class: 1
+|   |   |--- Temperature >  0.50
+|   |   |   |--- Weather <= 1.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- Weather >  1.50
+|   |   |   |   |--- class: 0
+|   |--- Windy >  0.50
+|   |   |--- class: 0
+
+
+Prediction for (Sunny, Cool, No): Yes
+
+ Dataset:
+
+  Weather Temperature Windy PlayOutside
+0   Sunny         Hot    No          No
+1   Sunny         Hot   Yes          No
+2  Cloudy         Hot    No         Yes
+3   Rainy        Mild    No         Yes
+4   Rainy        Cool    No         Yes
+5   Rainy        Cool   Yes          No
+6  Cloudy        Cool   Yes         Yes
+7   Sunny        Mild    No          No
+8   Sunny        Cool    No         Yes
+9   Rainy        Mild   Yes          No
+
+
+Decision Tree Rules:
+
+|--- Weather <= 0.50
+|   |--- class: 1
+|--- Weather >  0.50
+|   |--- Windy <= 0.50
+|   |   |--- Temperature <= 0.50
+|   |   |   |--- class: 1
+|   |   |--- Temperature >  0.50
+|   |   |   |--- Weather <= 1.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- Weather >  1.50
+|   |   |   |   |--- class: 0
+|   |--- Windy >  0.50
+|   |   |--- class: 0
+
+
+Prediction for (Sunny, Cool, No): Yes
+
+
+
+
+
+2.  ASSIGNMENT2:11/03/2026
+    ASSIGNMENT NAME: CUSTOMER SEGMENTATION
+
+
+
+ # Customer Segmentation using K-Means Clustering
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+# -----------------------------------------
+# 1. Create Mall Customer Dataset
+# -----------------------------------------
+data = {
+    "CustomerID": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+    "Annual Income (k$)": [15,16,17,18,19,20,21,22,23,24,60,62,64,66,68,70,72,74,76,78],
+    "Spending Score (1-100)": [39,81,6,77,40,76,6,94,3,72,55,47,52,50,59,60,54,48,63,58]
+}
+
+df = pd.DataFrame(data)
+
+print("Mall Customer Dataset:\n")
+print(df)
+
+# -----------------------------------------
+# 2. Select Features for Clustering
+# -----------------------------------------
+X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
+
+# -----------------------------------------
+# 3. Apply K-Means Clustering
+# -----------------------------------------
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+df["Cluster"] = kmeans.fit_predict(X)
+
+# -----------------------------------------
+# 4. Print Clustered Data
+# -----------------------------------------
+print("\n\nClustered Customer Data:\n")
+print(df)
+
+# -----------------------------------------
+# 5. Print Cluster Centers
+# -----------------------------------------
+print("\nCluster Centers:\n")
+centers = pd.DataFrame(
+    kmeans.cluster_centers_,
+    columns=["Annual Income (k$)", "Spending Score (1-100)"]
+)
+print(centers)
+
+# -----------------------------------------
+# 6. Describe Customer Groups
+# -----------------------------------------
+print("\nCustomer Group Description:\n")
+
+for i in range(3):
+    cluster_data = df[df["Cluster"] == i]
+    avg_income = cluster_data["Annual Income (k$)"].mean()
+    avg_spending = cluster_data["Spending Score (1-100)"].mean()
+    
+    print(f"Cluster {i}:")
+    print(f"  Number of Customers: {len(cluster_data)}")
+    print(f"  Average Annual Income: {avg_income:.2f} k$")
+    print(f"  Average Spending Score: {avg_spending:.2f}")
+    
+    if avg_income < 30 and avg_spending < 50:
+        print("  Group Type: Low Income, Low Spending Customers\n")
+    elif avg_income < 30 and avg_spending >= 50:
+        print("  Group Type: Low Income, High Spending Customers\n")
+    elif avg_income >= 30 and avg_spending < 55:
+        print("  Group Type: High Income, Moderate/Low Spending Customers\n")
+    else:
+        print("  Group Type: High Income, High Spending Customers\n")
+
+# -----------------------------------------
+# 7. Visualize Customer Segments
+# -----------------------------------------
+plt.figure(figsize=(8,6))
+
+for i in range(3):
+    cluster_points = df[df["Cluster"] == i]
+    plt.scatter(
+        cluster_points["Annual Income (k$)"],
+        cluster_points["Spending Score (1-100)"],
+        label=f"Cluster {i}"
+    )
+
+# Plot cluster centers
+plt.scatter(
+    kmeans.cluster_centers_[:, 0],
+    kmeans.cluster_centers_[:, 1],
+    s=200,
+    marker='X',
+    label='Centroids'
+)
+
+plt.title("Customer Segmentation using K-Means")
+plt.xlabel("Annual Income (k$)")
+plt.ylabel("Spending Score (1-100)")
+plt.legend()
+plt.grid(True)
+plt.show()
+   
+
+OUTPUT : Mall Customer Dataset:
+
+    CustomerID  Annual Income (k$)  Spending Score (1-100)
+0            1                  15                      39
+1            2                  16                      81
+2            3                  17                       6
+3            4                  18                      77
+4            5                  19                      40
+5            6                  20                      76
+6            7                  21                       6
+7            8                  22                      94
+8            9                  23                       3
+9           10                  24                      72
+10          11                  60                      55
+11          12                  62                      47
+12          13                  64                      52
+13          14                  66                      50
+14          15                  68                      59
+15          16                  70                      60
+16          17                  72                      54
+17          18                  74                      48
+18          19                  76                      63
+19          20                  78                      58
+
+
+Clustered Customer Data:
+
+    CustomerID  Annual Income (k$)  Spending Score (1-100)  Cluster
+0            1                  15                      39        2
+1            2                  16                      81        0
+2            3                  17                       6        2
+3            4                  18                      77        0
+4            5                  19                      40        2
+5            6                  20                      76        0
+6            7                  21                       6        2
+7            8                  22                      94        0
+8            9                  23                       3        2
+9           10                  24                      72        0
+10          11                  60                      55        1
+11          12                  62                      47        1
+12          13                  64                      52        1
+13          14                  66                      50        1
+14          15                  68                      59        1
+15          16                  70                      60        1
+16          17                  72                      54        1
+17          18                  74                      48        1
+18          19                  76                      63        1
+19          20                  78                      58        1
+
+Cluster Centers:
+
+   Annual Income (k$)  Spending Score (1-100)
+0                20.0                    80.0
+1                69.0                    54.6
+2                19.0                    18.8
+
+Customer Group Description:
+
+Cluster 0:
+  Number of Customers: 5
+  Average Annual Income: 20.00 k$
+  Average Spending Score: 80.00
+  Group Type: Low Income, High Spending Customers
+
+Cluster 1:
+  Number of Customers: 10
+  Average Annual Income: 69.00 k$
+  Average Spending Score: 54.60
+  Group Type: High Income, Moderate/Low Spending Customers
+
+Cluster 2:
+  Number of Customers: 5
+  Average Annual Income: 19.00 k$
+  Average Spending Score: 18.80
+  Group Type: Low Income, Low Spending Customers
+
+ GRAPH:
+
+
+
+3.  Assignment3 (07/03/2026)
+    Assignment Name : KNN in Real Life
+
+
+# KNN in Real Life - Netflix-like Movie Recommendation
+
+import pandas as pd
+from sklearn.neighbors import NearestNeighbors
+
+# -----------------------------------------
+# 1. Create a small movie dataset
+# -----------------------------------------
+data = {
+    "Movie": [
+        "Action Hero",
+        "Love Forever",
+        "Comedy Night",
+        "Spy Mission",
+        "Romantic Escape",
+        "Laugh Out Loud",
+        "Battle Zone",
+        "Sweet Hearts"
+    ],
+    "Action":   [9, 1, 2, 8, 2, 1, 10, 1],
+    "Romance":  [1, 9, 2, 2, 8, 3, 1, 10],
+    "Comedy":   [2, 1, 9, 3, 2, 10, 1, 3]
+}
+
+df = pd.DataFrame(data)
+
+print("Movie Dataset:\n")
+print(df)
+
+# -----------------------------------------
+# 2. Select features
+# -----------------------------------------
+X = df[["Action", "Romance", "Comedy"]]
+
+# -----------------------------------------
+# 3. Train KNN model
+# -----------------------------------------
+knn = NearestNeighbors(n_neighbors=3, metric='euclidean')
+knn.fit(X)
+
+# -----------------------------------------
+# 4. Choose a movie to recommend similar movies
+# -----------------------------------------
+selected_movie = "Spy Mission"
+selected_index = df[df["Movie"] == selected_movie].index[0]
+
+# Find nearest neighbors
+distances, indices = knn.kneighbors([X.iloc[selected_index]])
+
+print(f"\nMovies similar to '{selected_movie}':\n")
+
+# Skip the first one because it is the same movie itself
+for i in range(1, len(indices[0])):
+    movie_name = df.iloc[indices[0][i]]["Movie"]
+    distance = distances[0][i]
+    print(f"{movie_name}  (Similarity Distance: {distance:.2f})")
+
+
+OUTPUT: Movie Dataset:
+
+             Movie  Action  Romance  Comedy
+0      Action Hero       9        1       2
+1     Love Forever       1        9       1
+2     Comedy Night       2        2       9
+3      Spy Mission       8        2       3
+4  Romantic Escape       2        8       2
+5   Laugh Out Loud       1        3      10
+6      Battle Zone      10        1       1
+7     Sweet Hearts       1       10       3
+
+Movies similar to 'Spy Mission':
+
+Action Hero  (Similarity Distance: 1.73)
+Battle Zone  (Similarity Distance: 3.00)
+
+
+4.  Assignment4: (09/03/2026)
+    Assignment Name : House Price Predictor
+
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+data = {
+    "Area_sqft": [1000, 1500, 1800, 2400, 3000],
+    "Bedrooms": [2, 3, 3, 4, 4],
+    "Price": [200000, 300000, 360000, 480000, 600000]
+}
+
+df = pd.DataFrame(data)
+
+print("House Dataset:\n")
+print(df)
+
+X = df[["Area_sqft", "Bedrooms"]]
+y = df["Price"]
+
+model = LinearRegression()
+model.fit(X, y)
+
+df["Predicted_Price"] = model.predict(X)
+
+print("\nPredicted Prices for Training Data:\n")
+print(df)
+
+new_house = pd.DataFrame({
+    "Area_sqft": [2000],
+    "Bedrooms": [3]
+})
+
+predicted_price = model.predict(new_house)
+
+print("\nPrediction for New House (2000 sqft, 3 bedrooms):")
+print(f"Predicted Price = ${predicted_price[0]:,.2f}")
+
+
+OUTPUT: House Dataset:
+
+   Area_sqft  Bedrooms   Price
+0       1000         2  200000
+1       1500         3  300000
+2       1800         3  360000
+3       2400         4  480000
+4       3000         4  600000
+
+Predicted Prices for Training Data:
+
+   Area_sqft  Bedrooms   Price  Predicted_Price
+0       1000         2  200000         200000.0
+1       1500         3  300000         300000.0
+2       1800         3  360000         360000.0
+3       2400         4  480000         480000.0
+4       3000         4  600000         600000.0
+
+Prediction for New House (2000 sqft, 3 bedrooms):
+Predicted Price = $400,000.00
+
+
+
+5. Assignment 5 (10/03/2026)
+   Assignment Name : Spam Classifier Thinking
+
+
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+data = {
+    "Message": [
+        "Congratulations you won a free lottery",
+        "Claim your free prize now",
+        "Win cash now click here",
+        "Hey are we meeting today",
+        "Please call me when you arrive",
+        "Let's have lunch tomorrow",
+        "Exclusive offer buy now",
+        "You have won a free ticket",
+        "Can you send me the notes",
+        "See you in class tomorrow"
+    ],
+    "Label": [
+        "Spam",
+        "Spam",
+        "Spam",
+        "Ham",
+        "Ham",
+        "Ham",
+        "Spam",
+        "Spam",
+        "Ham",
+        "Ham"
+    ]
+}
+
+df = pd.DataFrame(data)
+
+print("Message Dataset:\n")
+print(df)
+
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(df["Message"])
+y = df["Label"]
+
+model = MultinomialNB()
+model.fit(X, y)
+
+test_messages = [
+    "You won a free cash prize",
+    "Are you coming to class today"
+]
+
+test_features = vectorizer.transform(test_messages)
+predictions = model.predict(test_features)
+
+print("\nPredictions:\n")
+for msg, pred in zip(test_messages, predictions):
+    print(f"Message: {msg}")
+    print(f"Prediction: {pred}\n")
+
+
+*OUTPUT:  [6]
+0s
+# Decision Tree on Paper - Play Outside Prediction
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier, plot_tree, export_text
+import matplotlib.pyplot as plt
+
+# -----------------------------
+# 1. Create the dataset
+# -----------------------------
+data = {
+    "Weather": ["Sunny", "Sunny", "Cloudy", "Rainy", "Rainy", "Rainy", "Cloudy", "Sunny", "Sunny", "Rainy"],
+    "Temperature": ["Hot", "Hot", "Hot", "Mild", "Cool", "Cool", "Cool", "Mild", "Cool", "Mild"],
+    "Windy": ["No", "Yes", "No", "No", "No", "Yes", "Yes", "No", "No", "Yes"],
+    "PlayOutside": ["No", "No", "Yes", "Yes", "Yes", "No", "Yes", "No", "Yes", "No"]
+}
+
+df = pd.DataFrame(data)
+
+print("Dataset:\n")
+print(df)
+
+# -----------------------------
+# 2. Encode text values into numbers
+# -----------------------------
+le_weather = LabelEncoder()
+le_temp = LabelEncoder()
+le_windy = LabelEncoder()
+le_play = LabelEncoder()
+
+df["Weather"] = le_weather.fit_transform(df["Weather"])
+df["Temperature"] = le_temp.fit_transform(df["Temperature"])
+df["Windy"] = le_windy.fit_transform(df["Windy"])
+df["PlayOutside"] = le_play.fit_transform(df["PlayOutside"])
+
+# Features (X) and Target (y)
+X = df[["Weather", "Temperature", "Windy"]]
+y = df["PlayOutside"]
+
+# -----------------------------
+# 3. Train Decision Tree Model
+# -----------------------------
+model = DecisionTreeClassifier(criterion="entropy", random_state=42)
+model.fit(X, y)
+
+# -----------------------------
+# 4. Print Decision Tree Rules
+# -----------------------------
+print("\n\nDecision Tree Rules:\n")
+tree_rules = export_text(
+    model,
+    feature_names=["Weather", "Temperature", "Windy"]
+)
+print(tree_rules)
+
+# -----------------------------
+# 5. Predict a new example
+# Example: Sunny, Cool, No
+# -----------------------------
+new_data = pd.DataFrame({
+    "Weather": [le_weather.transform(["Sunny"])[0]],
+    "Temperature": [le_temp.transform(["Cool"])[0]],
+    "Windy": [le_windy.transform(["No"])[0]]
+})
+
+prediction = model.predict(new_data)
+predicted_label = le_play.inverse_transform(prediction)
+
+print("\nPrediction for (Sunny, Cool, No):", predicted_label[0])
+
+# -----------------------------
+# 6. Draw the Decision Tree
+# -----------------------------
+plt.figure(figsize=(14, 8))
+plot_tree(
+    model,
+    feature_names=["Weather", "Temperature", "Windy"],
+    class_names=le_play.classes_,
+    filled=True,
+    rounded=True
+)     
+plt.title("Decision Tree: Should You Play Outside?")
+plt.show()
+
+
+[7]
+0s
+# Customer Segmentation using K-Means Clustering
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+# -----------------------------------------
+# 1. Create Mall Customer Dataset
+# -----------------------------------------
+data = {
+    "CustomerID": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+    "Annual Income (k$)": [15,16,17,18,19,20,21,22,23,24,60,62,64,66,68,70,72,74,76,78],
+    "Spending Score (1-100)": [39,81,6,77,40,76,6,94,3,72,55,47,52,50,59,60,54,48,63,58]
+}
+
+df = pd.DataFrame(data)
+
+print("Mall Customer Dataset:\n")
+print(df)
+
+# -----------------------------------------
+# 2. Select Features for Clustering
+# -----------------------------------------
+X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
+
+# -----------------------------------------
+# 3. Apply K-Means Clustering
+# -----------------------------------------
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+df["Cluster"] = kmeans.fit_predict(X)
+
+# -----------------------------------------
+# 4. Print Clustered Data
+# -----------------------------------------
+print("\n\nClustered Customer Data:\n")
+print(df)
+
+# -----------------------------------------
+# 5. Print Cluster Centers
+# -----------------------------------------
+print("\nCluster Centers:\n")
+centers = pd.DataFrame(
+    kmeans.cluster_centers_,
+    columns=["Annual Income (k$)", "Spending Score (1-100)"]
+)
+print(centers)
+
+# -----------------------------------------
+# 6. Describe Customer Groups
+# -----------------------------------------
+print("\nCustomer Group Description:\n")
+
+for i in range(3):
+    cluster_data = df[df["Cluster"] == i]
+    avg_income = cluster_data["Annual Income (k$)"].mean()
+    avg_spending = cluster_data["Spending Score (1-100)"].mean()
+    
+    print(f"Cluster {i}:")
+    print(f"  Number of Customers: {len(cluster_data)}")
+    print(f"  Average Annual Income: {avg_income:.2f} k$")
+    print(f"  Average Spending Score: {avg_spending:.2f}")
+    
+    if avg_income < 30 and avg_spending < 50:
+        print("  Group Type: Low Income, Low Spending Customers\n")
+    elif avg_income < 30 and avg_spending >= 50:
+        print("  Group Type: Low Income, High Spending Customers\n")
+    elif avg_income >= 30 and avg_spending < 55:
+        print("  Group Type: High Income, Moderate/Low Spending Customers\n")
+    else:
+        print("  Group Type: High Income, High Spending Customers\n")
+
+# -----------------------------------------
+# 7. Visualize Customer Segments
+# -----------------------------------------
+plt.figure(figsize=(8,6))
+
+for i in range(3):
+    cluster_points = df[df["Cluster"] == i]
+    plt.scatter(
+        cluster_points["Annual Income (k$)"],
+        cluster_points["Spending Score (1-100)"],
+        label=f"Cluster {i}"
+    )
+
+# Plot cluster centers
+plt.scatter(
+    kmeans.cluster_centers_[:, 0],
+    kmeans.cluster_centers_[:, 1],
+    s=200,
+    marker='X',
+    label='Centroids'
+)
+
+plt.title("Customer Segmentation using K-Means")
+plt.xlabel("Annual Income (k$)")
+plt.ylabel("Spending Score (1-100)")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+[9]
+0s
+# KNN in Real Life - Netflix-like Movie Recommendation
+
+import pandas as pd
+from sklearn.neighbors import NearestNeighbors
+
+# -----------------------------------------
+# 1. Create a small movie dataset
+# -----------------------------------------
+data = {
+    "Movie": [
+        "Action Hero",
+        "Love Forever",
+        "Comedy Night",
+        "Spy Mission",
+        "Romantic Escape",
+        "Laugh Out Loud",
+        "Battle Zone",
+        "Sweet Hearts"
+    ],
+    "Action":   [9, 1, 2, 8, 2, 1, 10, 1],
+    "Romance":  [1, 9, 2, 2, 8, 3, 1, 10],
+    "Comedy":   [2, 1, 9, 3, 2, 10, 1, 3]
+}
+
+df = pd.DataFrame(data)
+
+print("Movie Dataset:\n")
+print(df)
+
+# -----------------------------------------
+# 2. Select features
+# -----------------------------------------
+X = df[["Action", "Romance", "Comedy"]]
+
+# -----------------------------------------
+# 3. Train KNN model
+# -----------------------------------------
+knn = NearestNeighbors(n_neighbors=3, metric='euclidean')
+knn.fit(X)
+
+# -----------------------------------------
+# 4. Choose a movie to recommend similar movies
+# -----------------------------------------
+selected_movie = "Spy Mission"
+selected_index = df[df["Movie"] == selected_movie].index[0]
+
+# Find nearest neighbors
+distances, indices = knn.kneighbors([X.iloc[selected_index]])
+
+print(f"\nMovies similar to '{selected_movie}':\n")
+
+# Skip the first one because it is the same movie itself
+for i in range(1, len(indices[0])):
+    movie_name = df.iloc[indices[0][i]]["Movie"]
+    distance = distances[0][i]
+    print(f"{movie_name}  (Similarity Distance: {distance:.2f})")
+Movie Dataset:
+
+             Movie  Action  Romance  Comedy
+0      Action Hero       9        1       2
+1     Love Forever       1        9       1
+2     Comedy Night       2        2       9
+3      Spy Mission       8        2       3
+4  Romantic Escape       2        8       2
+5   Laugh Out Loud       1        3      10
+6      Battle Zone      10        1       1
+7     Sweet Hearts       1       10       3
+
+Movies similar to 'Spy Mission':
+
+Action Hero  (Similarity Distance: 1.73)
+Battle Zone  (Similarity Distance: 3.00)
+/usr/local/lib/python3.12/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but NearestNeighbors was fitted with feature names
+  warnings.warn(
+
+[10]
+0s
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+data = {
+    "Area_sqft": [1000, 1500, 1800, 2400, 3000],
+    "Bedrooms": [2, 3, 3, 4, 4],
+    "Price": [200000, 300000, 360000, 480000, 600000]
+}
+
+df = pd.DataFrame(data)
+
+print("House Dataset:\n")
+print(df)
+
+X = df[["Area_sqft", "Bedrooms"]]
+y = df["Price"]
+
+model = LinearRegression()
+model.fit(X, y)
+
+df["Predicted_Price"] = model.predict(X)
+
+print("\nPredicted Prices for Training Data:\n")
+print(df)
+
+new_house = pd.DataFrame({
+    "Area_sqft": [2000],
+    "Bedrooms": [3]
+})
+
+predicted_price = model.predict(new_house)
+
+print("\nPrediction for New House (2000 sqft, 3 bedrooms):")
+print(f"Predicted Price = ${predicted_price[0]:,.2f}")
+House Dataset:
+
+   Area_sqft  Bedrooms   Price
+0       1000         2  200000
+1       1500         3  300000
+2       1800         3  360000
+3       2400         4  480000
+4       3000         4  600000
+
+Predicted Prices for Training Data:
+
+   Area_sqft  Bedrooms   Price  Predicted_Price
+0       1000         2  200000         200000.0
+1       1500         3  300000         300000.0
+2       1800         3  360000         360000.0
+3       2400         4  480000         480000.0
+4       3000         4  600000         600000.0
+
+Prediction for New House (2000 sqft, 3 bedrooms):
+Predicted Price = $400,000.00
+
+[11]
+0s
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+data = {
+    "Message": [
+        "Congratulations you won a free lottery",
+        "Claim your free prize now",
+        "Win cash now click here",
+        "Hey are we meeting today",
+
+Message Dataset:
+
+                                  Message Label
+0  Congratulations you won a free lottery  Spam
+1               Claim your free prize now  Spam
+2                 Win cash now click here  Spam
+3                Hey are we meeting today   Ham
+4          Please call me when you arrive   Ham
+5               Let's have lunch tomorrow   Ham
+6                 Exclusive offer buy now  Spam
+7              You have won a free ticket  Spam
+8               Can you send me the notes   Ham
+9               See you in class tomorrow   Ham
+
+Predictions:
+
+Message: You won a free cash prize
+Prediction: Spam
+
+Message: Are you coming to class today
+Prediction: Ham
+
+
+6. Assignment 6 (03/03/2026)
+   Assignment Name : Build Your First Dataset
+
+
+   import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+data = {
+    "Study_Hours": [1, 2, 3, 4, 5, 6, 7, 8],
+    "Marks": [35, 40, 50, 55, 65, 70, 80, 85]
+}
+
+df = pd.DataFrame(data)
+
+print("Student Dataset:\n")
+print(df)
+
+X = df[["Study_Hours"]]
+y = df["Marks"]
+
+print("\nFeature (X): Study_Hours")
+print("Label (y): Marks")
+
+model = LinearRegression()
+model.fit(X, y)
+
+df["Predicted_Marks"] = model.predict(X)
+
+print("\nPredicted Relationship:\n")
+print(df)
+
+new_data = pd.DataFrame({
+    "Study_Hours": [9]
+})
+
+predicted_marks = model.predict(new_data)
+
+print("\nPrediction for Student who studies 9 hours:")
+print(f"Predicted Marks = {predicted_marks[0]:.2f}")
+
+
+*OUTPUT: Student Dataset:
+
+   Study_Hours  Marks
+0            1     35
+1            2     40
+2            3     50
+3            4     55
+4            5     65
+5            6     70
+6            7     80
+7            8     85
+
+Feature (X): Study_Hours
+Label (y): Marks
+
+Predicted Relationship:
+
+   Study_Hours  Marks  Predicted_Marks
+0            1     35        34.166667
+1            2     40        41.547619
+2            3     50        48.928571
+3            4     55        56.309524
+4            5     65        63.690476
+5            6     70        71.071429
+6            7     80        78.452381
+7            8     85        85.833333
+
+Prediction for Student who studies 9 hours:
+Predicted Marks = 93.21 
+
+
+7. Assignment 7 (02/03/2026)
+   Assignment Name : ML Idea Generator
+
+
+import pandas as pd
+
+data = {
+    "Domain": [
+        "College",
+        "College",
+        "Healthcare",
+        "Healthcare",
+        "Shopping",
+        "Shopping"
+    ],
+    "ML_Problem": [
+        "Student Marks Prediction",
+        "Attendance Risk Detection",
+        "Disease Prediction",
+        "Hospital Readmission Prediction",
+        "Product Recommendation",
+        "Customer Purchase Prediction"
+    ],
+    "Input": [
+        "Study hours, attendance, assignment scores",
+        "Attendance %, class participation, test scores",
+        "Age, symptoms, blood pressure, sugar level",
+        "Previous visits, age, diagnosis, treatment history",
+        "User history, product category, ratings",
+        "Browsing history, cart items, past purchases"
+    ],
+    "Output": [
+        "Predicted marks",
+        "Risk level of low attendance",
+        "Possible disease",
+        "Chance of readmission",
+        "Recommended products",
+        "Likelihood of purchase"
+    ]
+}
+
+df = pd.DataFrame(data)
+
+print("ML Idea Generator Dataset:\n")
+print(df)
+
+print("\nSuggested Machine Learning Ideas:\n")
+
+for i in range(len(df)):
+    print(f"Idea {i+1}:")
+    print(f"Domain   : {df.loc[i, 'Domain']}")
+    print(f"Problem  : {df.loc[i, 'ML_Problem']}")
+    print(f"Input    : {df.loc[i, 'Input']}")
+    print(f"Output   : {df.loc[i, 'Output']}\n")
+
+
+*OUTPUT: ML Idea Generator Dataset:
+
+       Domain                       ML_Problem  \
+0     College         Student Marks Prediction   
+1     College        Attendance Risk Detection   
+2  Healthcare               Disease Prediction   
+3  Healthcare  Hospital Readmission Prediction   
+4    Shopping           Product Recommendation   
+5    Shopping     Customer Purchase Prediction   
+
+                                               Input  \
+0         Study hours, attendance, assignment scores   
+1     Attendance %, class participation, test scores   
+2         Age, symptoms, blood pressure, sugar level   
+3  Previous visits, age, diagnosis, treatment his...   
+4            User history, product category, ratings   
+5       Browsing history, cart items, past purchases   
+
+                         Output  
+0               Predicted marks  
+1  Risk level of low attendance  
+2              Possible disease  
+3         Chance of readmission  
+4          Recommended products  
+5        Likelihood of purchase  
+
+Suggested Machine Learning Ideas:
+
+Idea 1:
+Domain   : College
+Problem  : Student Marks Prediction
+Input    : Study hours, attendance, assignment scores
+Output   : Predicted marks
+
+Idea 2:
+Domain   : College
+Problem  : Attendance Risk Detection
+Input    : Attendance %, class participation, test scores
+Output   : Risk level of low attendance
+
+Idea 3:
+Domain   : Healthcare
+Problem  : Disease Prediction
+Input    : Age, symptoms, blood pressure, sugar level
+Output   : Possible disease
+
+Idea 4:
+Domain   : Healthcare
+Problem  : Hospital Readmission Prediction
+Input    : Previous visits, age, diagnosis, treatment history
+Output   : Chance of readmission
+
+Idea 5:
+Domain   : Shopping
+Problem  : Product Recommendation
+Input    : User history, product category, ratings
+Output   : Recommended products
+
+Idea 6:
+Domain   : Shopping
+Problem  : Customer Purchase Prediction
+Input    : Browsing history, cart items, past purchases
+Output   : Likelihood of purchase
+
+
+8. Assignment8: (18/03/2026)
+   Assignment Name : Customer Segmentation
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+data = {
+    "CustomerID": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+    "Annual Income (k$)": [15,16,17,18,19,20,21,22,23,24,60,62,64,66,68,70,72,74,76,78],
+    "Spending Score (1-100)": [39,81,6,77,40,76,6,94,3,72,55,47,52,50,59,60,54,48,63,58]
+}
+
+df = pd.DataFrame(data)
+
+print("Mall Customer Dataset:\n")
+print(df)
+
+X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
+
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+df["Cluster"] = kmeans.fit_predict(X)
+
+print("\nClustered Customer Data:\n")
+print(df)
+
+print("\nCluster Centers:\n")
+centers = pd.DataFrame(
+    kmeans.cluster_centers_,
+    columns=["Annual Income (k$)", "Spending Score (1-100)"]
+)
+print(centers)
+
+print("\nCustomer Group Description:\n")
+
+for i in range(3):
+    cluster_data = df[df["Cluster"] == i]
+    avg_income = cluster_data["Annual Income (k$)"].mean()
+    avg_spending = cluster_data["Spending Score (1-100)"].mean()
+
+    print(f"Cluster {i}:")
+    print(f"  Number of Customers: {len(cluster_data)}")
+    print(f"  Average Annual Income: {avg_income:.2f} k$")
+    print(f"  Average Spending Score: {avg_spending:.2f}")
+
+    if avg_income < 30 and avg_spending < 50:
+        print("  Group Type: Low Income, Low Spending Customers\n")
+    elif avg_income < 30 and avg_spending >= 50:
+        print("  Group Type: Low Income, High Spending Customers\n")
+    elif avg_income >= 30 and avg_spending < 55:
+        print("  Group Type: High Income, Moderate/Low Spending Customers\n")
+    else:
+        print("  Group Type: High Income, High Spending Customers\n")
+
+plt.figure(figsize=(8,6))
+
+for i in range(3):
+    cluster_points = df[df["Cluster"] == i]
+    plt.scatter(
+        cluster_points["Annual Income (k$)"],
+        cluster_points["Spending Score (1-100)"],
+        label=f"Cluster {i}"
+    )
+
+plt.scatter(
+    kmeans.cluster_centers_[:, 0],
+    kmeans.cluster_centers_[:, 1],
+    s=200,
+    marker='X',
+    label='Centroids'
+)
+
+plt.title("Customer Segmentation using K-Means")
+plt.xlabel("Annual Income (k$)")
+plt.ylabel("Spending Score (1-100)")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+
+OUTPUT:  Mall Customer Dataset:
+
+    CustomerID  Annual Income (k$)  Spending Score (1-100)
+0            1                  15                      39
+1            2                  16                      81
+2            3                  17                       6
+3            4                  18                      77
+4            5                  19                      40
+5            6                  20                      76
+6            7                  21                       6
+7            8                  22                      94
+8            9                  23                       3
+9           10                  24                      72
+10          11                  60                      55
+11          12                  62                      47
+12          13                  64                      52
+13          14                  66                      50
+14          15                  68                      59
+15          16                  70                      60
+16          17                  72                      54
+17          18                  74                      48
+18          19                  76                      63
+19          20                  78                      58
+
+Clustered Customer Data:
+
+    CustomerID  Annual Income (k$)  Spending Score (1-100)  Cluster
+0            1                  15                      39        2
+1            2                  16                      81        0
+2            3                  17                       6        2
+3            4                  18                      77        0
+4            5                  19                      40        2
+5            6                  20                      76        0
+6            7                  21                       6        2
+7            8                  22                      94        0
+8            9                  23                       3        2
+9           10                  24                      72        0
+10          11                  60                      55        1
+11          12                  62                      47        1
+12          13                  64                      52        1
+13          14                  66                      50        1
+14          15                  68                      59        1
+15          16                  70                      60        1
+16          17                  72                      54        1
+17          18                  74                      48        1
+18          19                  76                      63        1
+19          20                  78                      58        1
+
+Cluster Centers:
+
+   Annual Income (k$)  Spending Score (1-100)
+0                20.0                    80.0
+1                69.0                    54.6
+2                19.0                    18.8
+
+Customer Group Description:
+
+Cluster 0:
+
+  Number of Customers: 5
+
+  Average Annual Income: 20.00 k$
+
+  Average Spending Score: 80.00
+
+  Group Type: Low Income, High Spending Customers
+
+Cluster 1:
+
+  Number of Customers: 10
+
+  Average Annual Income: 69.00 k$
+
+  Average Spending Score: 54.60
+
+  Group Type: High Income, Moderate/Low Spending Customers
+
+Cluster 2:
+
+  Number of Customers: 5
+
+  Average Annual Income: 19.00 k$
+
+  Average Spending Score: 18.80
+
+  Group Type: Low Income, Low Spending Customers 
+    
+
+
+9. Assignment 9: (19/03/2026)
+   Assignment Name : Mini Project Proposal
+
+import pandas as pd
+
+proposal = {
+    "Section": [
+        "Project Title",
+        "Problem Statement",
+        "Dataset",
+        "Features",
+        "Target / Output",
+        "Algorithm",
+        "Expected Output",
+        "Conclusion"
+    ],
+    "Details": [
+        "Student Marks Prediction System",
+        "Many students find it difficult to estimate their academic performance based on study habits. This project aims to predict student marks using study-related data.",
+        "A small student dataset containing study hours, attendance, and assignment scores.",
+        "Study Hours, Attendance Percentage, Assignment Score",
+        "Predicted Marks",
+        "Linear Regression",
+        "The system will predict marks based on student study behavior and help identify performance trends.",
+        "This mini project demonstrates how machine learning can be used in education to make simple academic predictions."
+    ]
+}
+
+df = pd.DataFrame(proposal)
+
+print("MINI PROJECT PROPOSAL\n")
+for i in range(len(df)):
+    print(f"{df.loc[i, 'Section']}:")
+    print(f"{df.loc[i, 'Details']}\n")
+
+
+*OUTPUT: MINI PROJECT PROPOSAL
+
+Project Title:
+Student Marks Prediction System
+
+Problem Statement:
+Many students find it difficult to estimate their academic performance based on study habits. This project aims to predict student marks using study-related data.
+
+Dataset:
+A small student dataset containing study hours, attendance, and assignment scores.
+
+Features:
+Study Hours, Attendance Percentage, Assignment Score
+
+Target / Output:
+Predicted Marks
+
+Algorithm:
+Linear Regression
+
+Expected Output:
+The system will predict marks based on student study behavior and help identify performance trends.
+
+Conclusion:
+This mini project demonstrates how machine learning can be used in education to make simple academic predictions.
+
+
+10. Assignment 10: (20/03/2026)
+    Assignment Name : Text Challenges
+
+import pandas as pd
+import re
+
+sentences = [
+    "OMG this movie is sooo gud 😂",
+    "idk what u mean bro",
+    "Plz send me d notes asap 🙏",
+    "I canttt believe this happened 😭",
+    "Thx for ur help!!",
+    "LOL that was funny 😂😂",
+    "tmrw exam gonna kill me 😩",
+    "brb, coming in 5 mins",
+    "This phone is awsm but battery sukz",
+    "Hpy bdayyy dear 🎉",
+    "Wat r u doing rn?",
+    "I luv this song sm ❤️",
+    "Nyc pic bro 😎",
+    "gud mrng everyone!!",
+    "sry I forgot to reply 😅",
+    "This food is yummm 😋",
+    "omw to clg now",
+    "Bcz of rain class got cncld ☔",
+    "He is vry intelligent tbh",
+    "U nailed ittt 🔥"
+]
+
+slang_words = [
+    "omg", "idk", "u", "plz", "d", "thx", "lol", "tmrw", "brb",
+    "awsm", "rn", "luv", "nyc", "sry", "omw", "clg", "bcz", "vry", "tbh"
+]
+
+typo_words = [
+    "sooo", "gud", "canttt", "bdayyy", "mrng", "cncld", "sukz", "ittt", "yummm", "hpy", "wat"
+]
+
+emoji_pattern = r"[^\w\s,!?']"
+
+data = []
+
+for i, sentence in enumerate(sentences, start=1):
+    words = re.findall(r"\b\w+\b", sentence.lower())
+    slang_found = [word for word in words if word in slang_words]
+    typo_found = [word for word in words if word in typo_words]
+    emoji_found = re.findall(emoji_pattern, sentence)
+
+    preprocessing = []
+
+    if slang_found:
+        preprocessing.append("Slang Replacement")
+    if typo_found:
+        preprocessing.append("Spelling Correction")
+    if emoji_found:
+        preprocessing.append("Emoji Handling")
+
+    data.append([
+        i,
+        sentence,
+        ", ".join(slang_found) if slang_found else "None",
+        ", ".join(emoji_found) if emoji_found else "None",
+        ", ".join(typo_found) if typo_found else "None",
+        ", ".join(preprocessing) if preprocessing else "Basic Cleaning"
+    ])
+
+df = pd.DataFrame(data, columns=[
+    "Sentence No",
+    "Sentence",
+    "Slang Found",
+    "Emojis Found",
+    "Typos Found",
+    "Preprocessing Needed"
+])
+
+print("Text Challenges Analysis:\n")
+print(df.to_string(index=False))
+
+
+*OUTPUT: Text Challenges Analysis:
+
+ Sentence No                            Sentence Slang Found Emojis Found Typos Found                                   Preprocessing Needed
+           1        OMG this movie is sooo gud 😂         omg            😂   sooo, gud Slang Replacement, Spelling Correction, Emoji Handling
+           2                 idk what u mean bro      idk, u         None        None                                      Slang Replacement
+           3          Plz send me d notes asap 🙏      plz, d            🙏        None                      Slang Replacement, Emoji Handling
+           4    I canttt believe this happened 😭        None            😭      canttt                    Spelling Correction, Emoji Handling
+           5                   Thx for ur help!!         thx         None        None                                      Slang Replacement
+           6               LOL that was funny 😂😂         lol         😂, 😂        None                      Slang Replacement, Emoji Handling
+           7           tmrw exam gonna kill me 😩        tmrw            😩        None                      Slang Replacement, Emoji Handling
+           8               brb, coming in 5 mins         brb         None        None                                      Slang Replacement
+           9 This phone is awsm but battery sukz        awsm         None        sukz                 Slang Replacement, Spelling Correction
+          10                   Hpy bdayyy dear 🎉        None            🎉 hpy, bdayyy                    Spelling Correction, Emoji Handling
+          11                   Wat r u doing rn?       u, rn         None         wat                 Slang Replacement, Spelling Correction
+          12               I luv this song sm ❤️         luv         ❤, ️        None                      Slang Replacement, Emoji Handling
+          13                       Nyc pic bro 😎         nyc            😎        None                      Slang Replacement, Emoji Handling
+          14                 gud mrng everyone!!        None         None   gud, mrng                                    Spelling Correction
+          15             sry I forgot to reply 😅         sry            😅        None                      Slang Replacement, Emoji Handling
+          16                This food is yummm 😋        None            😋       yummm                    Spelling Correction, Emoji Handling
+          17                      omw to clg now    omw, clg         None        None                                      Slang Replacement
+          18       Bcz of rain class got cncld ☔         bcz            ☔       cncld Slang Replacement, Spelling Correction, Emoji Handling
+          19           He is vry intelligent tbh    vry, tbh         None        None                                      Slang Replacement
+          20                     U nailed ittt 🔥           u            🔥        ittt Slang Replacement, Spelling Correction, Emoji Handling
+
+
+11. Assignment 7: (21/03/2026)
+    Assignment Name : Build a Text Cleaner
+
+import string
+
+sentences = [
+    "This is a Simple Example!",
+    "Machine Learning is very useful in real life.",
+    "I love Python, and I love coding!",
+    "The movie was not bad, but it was too long.",
+    "Can you clean this sentence properly?"
+]
+
+stopwords = {
+    "is", "a", "the", "and", "in", "i", "was", "it", "too", "this", "you", "but", "can"
+}
+
+print("Text Cleaning Output:\n")
+
+for sentence in sentences:
+    print("Original Sentence:", sentence)
+
+    text = sentence.lower()
+    text = text.translate(str.maketrans("", "", string.punctuation))
+    words = text.split()
+    cleaned_words = [word for word in words if word not in stopwords]
+    cleaned_text = " ".join(cleaned_words)
+
+    print("Cleaned Sentence :", cleaned_text)
+    print()
+
+
+ *OUTPUT: Text Cleaning Output:
+
+Original Sentence: This is a Simple Example!
+Cleaned Sentence : simple example
+
+Original Sentence: Machine Learning is very useful in real life.
+Cleaned Sentence : machine learning very useful real life
+
+Original Sentence: I love Python, and I love coding!
+Cleaned Sentence : love python love coding
+
+Original Sentence: The movie was not bad, but it was too long.
+Cleaned Sentence : movie not bad long
+
+Original Sentence: Can you clean this sentence properly?
+Cleaned Sentence : clean sentence properly
+
+
+12. Assignment 12: (24/02/2026)
+    Assignment Name : Dataset Detective
+
+import pandas as pd
+
+data = {
+    "Student": ["Asha", "Rahul", "Sneha", "Arjun", "Meena", "Kiran", "Pooja", "Ravi"],
+    "Study_Hours": [2, 5, 4, 6, 3, 7, None, 5],
+    "Attendance": [75, 90, 85, 95, 80, None, 88, 92],
+    "Marks": [40, 78, 65, 88, 55, 92, 70, None]
+}
+
+df = pd.DataFrame(data)
+
+print("DATASET:\n")
+print(df)
+
+print("\nTOP 5 ROWS:\n")
+print(df.head())
+
+numeric_df = df.select_dtypes(include="number")
+highest_values = numeric_df.max()
+
+print("\nHIGHEST VALUE IN EACH NUMERIC COLUMN:\n")
+print(highest_values)
+
+highest_column = highest_values.idxmax()
+highest_number = highest_values.max()
+
+print(f"\nCOLUMN WITH OVERALL HIGHEST VALUE: {highest_column} ({highest_number})")
+
+print("\nMISSING VALUES COUNT:\n")
+print(df.isnull().sum())
+
+print("\n5 INSIGHTS:\n")
+
+print("1. The highest marks scored in the dataset are 92.")
+print("2. The highest attendance recorded is 95.")
+print("3. The maximum study hours are 7.")
+print("4. Some values are missing in Study_Hours, Attendance, and Marks columns.")
+print("5. Students with higher study hours generally tend to have higher marks.")
+
+*OUTPUT DATASET:
+
+  Student  Study_Hours  Attendance  Marks
+0    Asha          2.0        75.0   40.0
+1   Rahul          5.0        90.0   78.0
+2   Sneha          4.0        85.0   65.0
+3   Arjun          6.0        95.0   88.0
+4   Meena          3.0        80.0   55.0
+5   Kiran          7.0         NaN   92.0
+6   Pooja          NaN        88.0   70.0
+7    Ravi          5.0        92.0    NaN
+
+TOP 5 ROWS:
+
+  Student  Study_Hours  Attendance  Marks
+0    Asha          2.0        75.0   40.0
+1   Rahul          5.0        90.0   78.0
+2   Sneha          4.0        85.0   65.0
+3   Arjun          6.0        95.0   88.0
+4   Meena          3.0        80.0   55.0
+
+HIGHEST VALUE IN EACH NUMERIC COLUMN:
+
+Study_Hours     7.0
+Attendance     95.0
+Marks          92.0
+dtype: float64
+
+COLUMN WITH OVERALL HIGHEST VALUE: Attendance (95.0)
+
+MISSING VALUES COUNT:
+
+Student        0
+Study_Hours    1
+Attendance     1
+Marks          1
+dtype: int64
+
+5 INSIGHTS:
+
+1. The highest marks scored in the dataset are 92.
+2. The highest attendance recorded is 95.
+3. The maximum study hours are 7.
+4. Some values are missing in Study_Hours, Attendance, and Marks columns.
+5. Students with higher study hours generally tend to have higher marks.
+
+13. Assignment 13: (20/02/2026)
+    Assignment Name : NumPy Speed Test
+
+import time
+import numpy as np
+
+python_list = list(range(1000000))
+numpy_array = np.arange(1000000)
+
+start = time.time()
+python_result = [x * 2 for x in python_list]
+python_time = time.time() - start
+
+start = time.time()
+numpy_result = numpy_array * 2
+numpy_time = time.time() - start
+
+print("NUMPY SPEED TEST\n")
+
+print(f"Python List Time  : {python_time:.6f} seconds")
+print(f"NumPy Array Time  : {numpy_time:.6f} seconds")
+
+print("\nFirst 5 Results from Python List:")
+print(python_result[:5])
+
+print("\nFirst 5 Results from NumPy Array:")
+print(numpy_result[:5])
+
+print("\n3 OBSERVATIONS:\n")
+print("1. NumPy arrays are faster than Python lists for large numerical operations.")
+print("2. Both Python lists and NumPy arrays produced the same multiplication result.")
+print("3. NumPy is more efficient for scientific computing and data analysis.")
+
+*OUTPUT NUMPY SPEED TEST
+
+Python List Time  : 0.127782 seconds
+NumPy Array Time  : 0.000000 seconds
+
+First 5 Results from Python List:
+[0, 2, 4, 6, 8]
+
+First 5 Results from NumPy Array:
+[0 2 4 6 8]
+
+3 OBSERVATIONS:
+
+1. NumPy arrays are faster than Python lists for large numerical operations.
+2. Both Python lists and NumPy arrays produced the same multiplication result.
+3. NumPy is more efficient for scientific computing and data analysis.
+
+14.Assignment 14: (19/02/2026)
+   Assignment Name : Student Data Manager
+
+students = {
+    "Asha": 85,
+    "Rahul": 92,
+    "Sneha": 76,
+    "Arjun": 88,
+    "Meena": 67
+}
+
+print("STUDENT DATA:\n")
+for name, marks in students.items():
+    print(f"{name}: {marks}")
+
+topper = max(students, key=students.get)
+top_marks = students[topper]
+
+average = sum(students.values()) / len(students)
+
+print("\nTOPPER:")
+print(f"{topper} with {top_marks} marks")
+
+print("\nCLASS AVERAGE:")
+print(f"{average:.2f}")
+
+print("\nGRADES:\n")
+
+for name, marks in students.items():
+    if marks >= 90:
+        grade = "A+"
+    elif marks >= 80:
+        grade = "A"
+    elif marks >= 70:
+        grade = "B"
+    elif marks >= 60:
+        grade = "C"
+    else:
+        grade = "D"
+
+    print(f"{name}: Marks = {marks}, Grade = {grade}")
+     
+
+  * OUTPUT: STUDENT DATA:
+
+Asha: 85
+Rahul: 92
+Sneha: 76
+Arjun: 88
+Meena: 67
+
+TOPPER:
+Rahul with 92 marks
+
+CLASS AVERAGE:
+81.60
+
+GRADES:
+
+Asha: Marks = 85, Grade = A
+Rahul: Marks = 92, Grade = A+
+Sneha: Marks = 76, Grade = B
+Arjun: Marks = 88, Grade = A
+Meena: Marks = 67, Grade = C
+
+15. Assignment 15: (09/02/2026)
+    Assignment Name :AI Around Me
+
+import pandas as pd
+
+data = {
+    "AI Application": [
+        "YouTube Recommendations",
+        "Google Maps Navigation",
+        "Instagram Feed",
+        "Voice Assistant",
+        "Spam Email Filter",
+        "Online Shopping Suggestions",
+        "Netflix Recommendations",
+        "Face Unlock",
+        "Keyboard Autocorrect",
+        "Music App Recommendations"
+    ],
+    "Daily Use Example": [
+        "Suggested videos on homepage",
+        "Fastest route and traffic updates",
+        "Posts and reels shown first",
+        "Asking phone questions by voice",
+        "Blocking unwanted emails",
+        "Suggested products while shopping",
+        "Suggested movies and shows",
+        "Unlocking phone with face",
+        "Correcting typing mistakes",
+        "Suggested songs and playlists"
+    ],
+    "How ML Works": [
+        "ML learns what videos you watch, like, and skip to recommend similar content.",
+        "ML analyzes traffic, speed, and route history to predict the best path.",
+        "ML studies your likes, watch time, and interactions to rank posts.",
+        "ML converts speech to text and predicts the intended meaning of your command.",
+        "ML detects suspicious words, links, and patterns from previous spam emails.",
+        "ML uses your browsing and purchase history to suggest related products.",
+        "ML compares your viewing habits with other users to recommend content.",
+        "ML recognizes facial patterns and compares them with stored face data.",
+        "ML predicts the correct word based on typing patterns and language usage.",
+        "ML learns your listening history and music preferences to suggest songs."
+    ]
+}
+
+df = pd.DataFrame(data)
+
+print("AI AROUND ME - 10 REAL-LIFE AI APPLICATIONS\n")
+
+for i in range(len(df)):
+    print(f"{i+1}. {df.loc[i, 'AI Application']}")
+    print(f"   Daily Use Example: {df.loc[i, 'Daily Use Example']}")
+    print(f"   How ML Works     : {df.loc[i, 'How ML Works']}\n")
+
+ * OUTPUT:AI AROUND ME - 10 REAL-LIFE AI APPLICATIONS
+
+1. YouTube Recommendations
+   Daily Use Example: Suggested videos on homepage
+   How ML Works     : ML learns what videos you watch, like, and skip to recommend similar content.
+
+2. Google Maps Navigation
+   Daily Use Example: Fastest route and traffic updates
+   How ML Works     : ML analyzes traffic, speed, and route history to predict the best path.
+
+3. Instagram Feed
+   Daily Use Example: Posts and reels shown first
+   How ML Works     : ML studies your likes, watch time, and interactions to rank posts.
+
+4. Voice Assistant
+   Daily Use Example: Asking phone questions by voice
+   How ML Works     : ML converts speech to text and predicts the intended meaning of your command.
+
+5. Spam Email Filter
+   Daily Use Example: Blocking unwanted emails
+   How ML Works     : ML detects suspicious words, links, and patterns from previous spam emails.
+
+6. Online Shopping Suggestions
+   Daily Use Example: Suggested products while shopping
+   How ML Works     : ML uses your browsing and purchase history to suggest related products.
+
+7. Netflix Recommendations
+   Daily Use Example: Suggested movies and shows
+   How ML Works     : ML compares your viewing habits with other users to recommend content.
+
+8. Face Unlock
+   Daily Use Example: Unlocking phone with face
+   How ML Works     : ML recognizes facial patterns and compares them with stored face data.
+
+9. Keyboard Autocorrect
+   Daily Use Example: Correcting typing mistakes
+   How ML Works     : ML predicts the correct word based on typing patterns and language usage.
+
+10. Music App Recommendations
+   Daily Use Example: Suggested songs and playlists
+   How ML Works     : ML learns your listening history and music preferences to suggest songs.
+ 
+16. Assignment 16: (17/02/2026)
+    Assignment Name : Logic Builder
+
+ def fizz_buzz_logic():
+    fizz_count = 0
+    buzz_count = 0
+    fizzbuzz_count = 0
+    number_count = 0
+
+    print("FIZZ BUZZ OUTPUT:\n")
+
+    for i in range(1, 51):
+        if i % 3 == 0 and i % 5 == 0:
+            print("FizzBuzz")
+            fizzbuzz_count += 1
+        elif i % 3 == 0:
+            print("Fizz")
+            fizz_count += 1
+        elif i % 5 == 0:
+            print("Buzz")
+            buzz_count += 1
+        else:
+            print(i)
+            number_count += 1
+
+    print("\nCOUNT SUMMARY:\n")
+    print(f"Fizz Count     : {fizz_count}")
+    print(f"Buzz Count     : {buzz_count}")
+    print(f"FizzBuzz Count : {fizzbuzz_count}")
+    print(f"Number Count   : {number_count}")
+
+fizz_buzz_logic()
+
+  *OUTPUT: FIZZ BUZZ OUTPUT:
+
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+16
+17
+Fizz
+19
+Buzz
+Fizz
+22
+23
+Fizz
+Buzz
+26
+Fizz
+28
+29
+FizzBuzz
+31
+32
+Fizz
+34
+Buzz
+Fizz
+37
+38
+Fizz
+Buzz
+41
+Fizz
+43
+44
+FizzBuzz
+46
+47
+Fizz
+49
+Buzz
+
+COUNT SUMMARY:
+
+Fizz Count     : 13
+Buzz Count     : 7
+FizzBuzz Count : 3
+Number Count   : 27
+
+17. Assignment 17 (12/02/2026)
+    Assignment Name : Smart Input Program
+
+name = "Rahul"
+age = 19
+hobby = "Playing Cricket"
+
+if age < 13:
+    age_group = "Child"
+elif age < 20:
+    age_group = "Teenager"
+elif age < 60:
+    age_group = "Adult"
+else:
+    age_group = "Senior Citizen"
+
+print("SMART INPUT PROGRAM\n")
+print(f"Name  : {name}")
+print(f"Age   : {age}")
+print(f"Hobby : {hobby}")
+
+print("\nPERSONALIZED MESSAGE:\n")
+print(f"Hello {name}! You are {age} years old.")
+print(f"You belong to the category: {age_group}.")
+print(f"It is great that you enjoy {hobby}!")
+
+
+  *OUTPUT:SMART INPUT PROGRAM
+
+Name  : Rahul
+Age   : 19
+Hobby : Playing Cricket
+
+PERSONALIZED MESSAGE:
+
+Hello Rahul! You are 19 years old.
+You belong to the category: Teenager.
+It is great that you enjoy Playing Cricket!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
