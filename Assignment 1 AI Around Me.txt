@@ -1,0 +1,31 @@
+Assignment 1 AI Around Me
+
+AI Around Me – Real-Life Applications
+1. Google Maps
+It shows the fastest route by analyzing traffic conditions using machine learning.
+
+2. Instagram Feed
+It shows posts based on what I like and interact with the most.
+
+3. YouTube
+It recommends videos based on my watch history and interests.
+Spotify
+It suggests songs by understanding my music taste and listening habits.
+
+4. Amazon
+It recommends products based on what I search and buy.
+
+5. Google Assistant
+It understands my voice commands and gives relevant answers using AI.
+
+6. Gmail Spam Filter
+It automatically detects spam emails by learning from previous data.
+
+7. Face Unlock
+My phone recognizes my face using AI and unlocks instantly.
+
+8. Keyboard Suggestions
+It predicts the next word while typing based on my typing style.
+
+9. Netflix
+It suggests movies and shows based on what I watch.

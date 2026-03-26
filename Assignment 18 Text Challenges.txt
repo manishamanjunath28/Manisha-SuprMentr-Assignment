@@ -1,0 +1,51 @@
+Assignment 18 Text Challenges
+
+import re
+
+sentences = [
+    "omg this movie is sooo gud 😂",
+    "I luv this songgg!!",
+    "wat r u doing rn?",
+    "This is amazng!!!",
+    "brb, going out 😎"
+]
+
+slang_dict = {
+    "omg": "oh my god",
+    "luv": "love",
+    "wat": "what",
+    "r": "are",
+    "u": "you",
+    "rn": "right now",
+    "brb": "be right back"
+}
+
+def clean_text(text):
+    text = text.lower()
+
+    text = re.sub(r'[^\w\s]', '', text)
+
+    words = text.split()
+    words = [slang_dict[word] if word in slang_dict else word for word in words]
+
+    words = [re.sub(r'(.)\1+', r'\1', word) for word in words]
+
+    return " ".join(words)
+
+def main():
+    print("Cleaned Sentences:\n")
+    for s in sentences:
+        print(clean_text(s))
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Cleaned Sentences:
+
+oh my god this movie is so gud
+i love this song
+what are you doing right now
+this is amazng
+be right back going out

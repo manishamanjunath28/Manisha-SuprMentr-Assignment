@@ -1,0 +1,41 @@
+Assignment 19 Build a Text Cleaner
+
+import re
+
+text = "Hello!!! This is a simple example, showing how THE text cleaner works."
+
+stopwords = {"is", "a", "the", "how", "this"}
+
+def clean_text(text):
+
+    text = text.lower()
+
+
+    text = re.sub(r'[^\w\s]', '', text)
+
+
+    words = text.split()
+    words = [word for word in words if word not in stopwords]
+
+    return " ".join(words)
+
+def main():
+    cleaned = clean_text(text)
+    
+    print("Original Text:")
+    print(text)
+    
+    print("\nCleaned Text:")
+    print(cleaned)
+
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Original Text:
+Hello!!! This is a simple example, showing how THE text cleaner works.
+
+Cleaned Text:
+hello simple example showing text cleaner works

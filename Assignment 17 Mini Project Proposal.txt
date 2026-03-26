@@ -1,0 +1,26 @@
+Assignment 17 Mini Project Proposal
+
+Mini Project Proposal
+
+Project Title:
+Student Performance Predictor
+
+Problem Statement:
+Many students are unsure about their academic performance. This project aims to predict student marks based on study habits and other factors to help them improve.
+
+Dataset:
+The dataset will include:
+
+Study hours
+Attendance
+Assignment scores
+Previous exam marks
+
+Algorithm Used:
+Linear Regression
+It helps in predicting marks based on input features
+
+Expected Output:
+Predicted student marks
+Understanding of how study habits affect performance
+Suggestions for improvement

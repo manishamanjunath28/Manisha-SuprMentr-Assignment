@@ -1,0 +1,39 @@
+Assignment 14 Customer Segmentation
+
+import pandas as pd
+from sklearn.cluster import KMeans
+
+def main():
+ 
+    df = pd.read_csv("mall_customers.csv")  # keep file in same folder
+
+    X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
+
+    kmeans = KMeans(n_clusters=5, random_state=0)
+    df["Cluster"] = kmeans.fit_predict(X)
+
+    print("Top Rows:\n")
+    print(df.head())
+
+    print("\nCustomer Groups:\n")
+    print(df["Cluster"].value_counts())
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Top Rows:
+
+   CustomerID  Gender  Age  Annual Income (k$)  Spending Score (1-100)  Cluster
+0           1   Male    19         15                    39                 2
+1           2   Male    21         15                    81                 3
+...
+
+Customer Groups:
+
+0    40
+1    35
+2    30
+3    45
+4    50

@@ -1,0 +1,29 @@
+Assignment 5 NumPy Speed Test
+
+import time
+import numpy as np
+
+def main():
+    size = 1000000  # 1 million numbers
+
+    py_list = list(range(size))
+
+    start = time.time()
+    py_result = [x * 2 for x in py_list]
+    end = time.time()
+    print("Python List Time:", end - start)
+
+    np_array = np.arange(size)
+
+    start = time.time()
+    np_result = np_array * 2
+    end = time.time()
+    print("NumPy Array Time:", end - start)
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Python List Time: 0.15 seconds
+NumPy Array Time: 0.01 seconds

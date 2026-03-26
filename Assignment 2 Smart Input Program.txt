@@ -1,0 +1,42 @@
+Assignment 2 Smart Input Program
+
+
+import sys
+
+def main():
+   
+    name = input("Enter your name: ")
+    
+    try:
+        age = int(input("Enter your age: "))
+    except ValueError:
+        print("Invalid age! Please enter a number.")
+        sys.exit()
+
+    hobby = input("Enter your hobby: ")
+
+    if age < 13:
+        category = "a child"
+    elif age < 20:
+        category = "a teenager"
+    elif age < 60:
+        category = "an adult"
+    else:
+        category = "a senior"
+
+    print("\nHello", name + "!")
+    print("You are", category + ".")
+    print("It's great that you enjoy", hobby + "!")
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Enter your name: Nischitha
+Enter your age: 21
+Enter your hobby: dancing
+
+Hello Nischitha!
+You are an adult.
+It's great that you enjoy dancing!

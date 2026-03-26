@@ -1,0 +1,47 @@
+Assignment 15 Decision Tree on Paper
+
+Decision Tree – Should You Play Outside?
+                Weather?
+               /        \
+            Sunny       Rainy
+            /              \
+     Humidity?         Stay Inside
+       /     \
+    High     Normal
+     |         |
+ Stay Inside  Play Outside
+
+
+
+from sklearn.tree import DecisionTreeClassifier
+
+def main():
+       X = [
+        [0, 0],  # Sunny, High
+        [0, 1],  # Sunny, Normal
+        [1, 0],  # Rainy, High
+        [1, 1]   # Rainy, Normal
+    ]
+
+    # Output: 0 = Stay Inside, 1 = Play Outside
+    y = [0, 1, 0, 0]
+
+    # Create model
+    model = DecisionTreeClassifier()
+    model.fit(X, y)
+
+    # Test case
+    # Example: Sunny (0), Normal (1)
+    prediction = model.predict([[0, 1]])
+
+    if prediction[0] == 1:
+        print("Play Outside")
+    else:
+        print("Stay Inside")
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Play Outside

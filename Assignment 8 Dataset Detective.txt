@@ -1,0 +1,42 @@
+Assignment 8 Dataset Detective
+
+import pandas as pd
+
+def main():
+   
+    df = pd.read_csv("data.csv")   
+
+    print("Top 5 Rows:\n")
+    print(df.head())
+
+    max_values = df.max(numeric_only=True)
+    highest_column = max_values.idxmax()
+
+    print("\nColumn with Highest Value:", highest_column)
+    print("Highest Value:", max_values.max())
+
+    print("\nMissing Values:\n")
+    print(df.isnull().sum())
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Top 5 Rows:
+
+   Name  Age  Marks
+0   A     20   85
+1   B     21   90
+2   C     19   78
+3   D     22   88
+4   E     20   95
+
+Column with Highest Value: Marks
+Highest Value: 95
+
+Missing Values:
+
+Name     0
+Age      0
+Marks    0

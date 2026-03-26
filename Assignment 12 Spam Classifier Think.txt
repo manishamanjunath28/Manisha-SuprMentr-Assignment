@@ -1,0 +1,22 @@
+Assignment 12 Spam Classifier Thinking
+
+Spam Classifier Thinking
+
+1. Features (What the model looks at)
+Keywords like “free”, “win”, “offer”
+Number of links in the message
+Presence of capital letters or special characters
+Sender information (unknown or suspicious sender)
+Message length and frequency
+
+2. Data Needed
+Collection of emails/messages labeled as spam or not spam
+Different types of spam messages (ads, scams, phishing)
+Normal messages for comparison
+Large dataset for better accuracy
+
+3. Possible Mistakes
+False Positive: Important message marked as spam
+False Negative: Spam message not detected
+New types of spam may not be recognized
+Overfitting if trained on limited data

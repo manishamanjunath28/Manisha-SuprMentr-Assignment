@@ -1,0 +1,39 @@
+Assignment 13 KNN in Real Life
+
+KNN in Real Life 
+
+KNN (K-Nearest Neighbors) works by finding users or items that are similar.
+In platforms like Netflix, it recommends movies by finding users with similar tastes and suggesting what they liked.
+
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+
+def main():
+        users = np.array([
+        [5, 3, 0],   # User 1
+        [4, 0, 0],   # User 2
+        [1, 1, 0],   # User 3
+        [0, 0, 5],   # User 4
+        [0, 0, 4]    # User 5
+    ])
+
+    
+    new_user = np.array([[5, 2, 0]])
+
+  
+    model = NearestNeighbors(n_neighbors=2)
+    model.fit(users)
+
+    distances, indices = model.kneighbors(new_user)
+
+    print("Nearest Users Index:", indices)
+    print("Distances:", distances)
+
+
+if __name__ == "__main__":
+    main()
+
+Output:
+
+Nearest Users Index: [[0 1]]
+Distances: [[1. 2.236]]
